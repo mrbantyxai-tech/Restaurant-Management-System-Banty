@@ -1,0 +1,24 @@
+<% 
+  const editing = locals.editingFood || null;
+  const restaurants = locals.allRestaurants || [];
+  const editRid = editing ? String(editing.restaurantId && editing.restaurantId._id ? editing.restaurantId._id : editing.restaurantId) : '';
+%>
+<form action="<%= editing ? `/dashboard/foods/${editing._id}/update` : '/dashboard/foods' %>" method="POST" class="grid gap-4 p-6 md:grid-cols-2">
+  <h3 class="md:col-span-2 text-lg font-bold"><%= editing ? "Edit Food Item" : "Add Food Item" %></h3>
+  <select name="restaurantId" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+    <option value="">Select restaurant</option>
+    <% restaurants.forEach((r) => { %>
+      <option value="<%= r._id %>" <%= String(r._id) === editRid ? 'selected' : '' %>><%= r.restaurantName %> (<%= r.city %>)</option>
+    <% }) %>
+  </select>
+  <input name="foodTitle" type="text" placeholder="Food name" value="<%= editing ? editing.foodTitle : '' %>" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+  <input name="category" type="text" placeholder="Category (e.g. Pizza, Drinks)" value="<%= editing ? editing.category : '' %>" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+  <input name="price" type="number" min="0" step="0.01" placeholder="Price (₹)" value="<%= editing ? editing.price : '' %>" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+  <textarea name="description" rows="2" placeholder="Description" class="md:col-span-2 border border-gray-300 rounded-lg p-2.5" required><%= editing ? editing.description : '' %></textarea>
+  <select name="isAvailable" class="border border-gray-300 rounded-lg p-2.5 w-full">
+    <option value="true" <%= !editing || editing.isAvailable ? 'selected' : '' %>>Available</option>
+    <option value="false" <%= editing && !editing.isAvailable ? 'selected' : '' %>>Unavailable</option>
+  </select>
+  <button type="submit" class="md:col-span-2 rounded-lg bg-teal-600 px-5 py-2.5 text-white hover:bg-teal-700"><%= editing ? "Update Food" : "Add Food" %></button>
+  <% if (editing) { %><a href="/dashboard#foods" class="md:col-span-2 text-center text-gray-600">Cancel editing</a><% } %>
+</form>

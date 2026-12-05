@@ -1,0 +1,23 @@
+<% const editing = locals.editingPartner || null; %>
+<form action="<%= editing ? `/dashboard/partners/${editing._id}/update` : '/dashboard/partners' %>" method="POST" class="grid gap-4 p-6 md:grid-cols-2">
+  <h3 class="md:col-span-2 text-lg font-bold"><%= editing ? "Edit Delivery Partner" : "Add Delivery Partner" %></h3>
+  <input name="name" type="text" placeholder="Rider name" value="<%= editing ? editing.name : '' %>" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+  <input name="email" type="email" placeholder="Email" value="<%= editing ? editing.email : '' %>" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+  <input name="phone" type="text" placeholder="Phone" value="<%= editing ? editing.phone : '' %>" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+  <input name="password" type="password" minlength="6" autocomplete="new-password"
+    placeholder="<%= editing ? 'New password (leave blank to keep current)' : 'Password (min 6 characters)' %>" <%= editing ? '' : 'required' %> class="border border-gray-300 rounded-lg p-2.5 w-full">
+  <select name="vehicleType" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+    <% ["Bike", "Scooter", "Bicycle"].forEach((v) => { %>
+      <option value="<%= v %>" <%= editing && editing.vehicleType === v ? 'selected' : '' %>><%= v %></option>
+    <% }) %>
+  </select>
+  <input name="vehicleNumber" type="text" placeholder="Vehicle number" value="<%= editing ? editing.vehicleNumber : '' %>" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+  <input name="licenseNumber" type="text" placeholder="License number" value="<%= editing ? editing.licenseNumber : '' %>" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+  <input name="city" type="text" placeholder="City" value="<%= editing ? editing.city : '' %>" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+  <select name="isActive" class="border border-gray-300 rounded-lg p-2.5 w-full">
+    <option value="true" <%= !editing || editing.isActive ? 'selected' : '' %>>Active</option>
+    <option value="false" <%= editing && !editing.isActive ? 'selected' : '' %>>Inactive</option>
+  </select>
+  <button type="submit" class="md:col-span-2 rounded-lg bg-teal-600 px-5 py-2.5 text-white hover:bg-teal-700"><%= editing ? "Update Partner" : "Create Partner" %></button>
+  <% if (editing) { %><a href="/dashboard#partners" class="md:col-span-2 text-center text-gray-600">Cancel editing</a><% } %>
+</form>

@@ -1,0 +1,4 @@
+.nav-link.active { background: #f0fdfa; color: #0f766e; }
+[data-panel].hidden { display: none; }
+details > summary { cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }

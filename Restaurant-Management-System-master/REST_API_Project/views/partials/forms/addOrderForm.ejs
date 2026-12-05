@@ -1,0 +1,55 @@
+<%# Create-only (the API only lets you change status of an existing order). %>
+<%
+  const customers = locals.allCustomers || [];
+  const restaurants = locals.allRestaurants || [];
+  const foods = locals.allFoods || [];
+%>
+<form action="/dashboard/orders" method="POST" id="order-form" class="grid gap-4 p-6 md:grid-cols-2">
+  <h3 class="md:col-span-2 text-lg font-bold">Place New Order</h3>
+  <select name="customerId" id="order-customer" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+    <option value="">Select customer</option>
+    <% customers.forEach((c) => { %>
+      <option value="<%= c._id %>" data-address="<%= c.address %>"><%= c.name %> (<%= c.phone %>)</option>
+    <% }) %>
+  </select>
+  <select name="restaurantId" id="order-restaurant" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+    <option value="">Select restaurant</option>
+    <% restaurants.forEach((r) => { %>
+      <option value="<%= r._id %>"><%= r.restaurantName %></option>
+    <% }) %>
+  </select>
+
+  <div class="md:col-span-2">
+    <p class="mb-2 text-sm font-medium">Items</p>
+    <div id="order-items" class="space-y-2"></div>
+    <button type="button" id="add-item" class="mt-2 text-sm text-teal-700">+ Add another item</button>
+  </div>
+
+  <%# Row template: JS clones this for each item (name index is replaced by JS) %>
+  <template id="item-template">
+    <div class="item-row grid grid-cols-12 gap-2">
+      <select data-name="foodId" class="col-span-8 border border-gray-300 rounded-lg p-2.5" required>
+        <option value="">Select food</option>
+        <% foods.forEach((f) => {
+             const rid = String(f.restaurantId && f.restaurantId._id ? f.restaurantId._id : f.restaurantId); %>
+          <option value="<%= f._id %>" data-price="<%= f.price %>" data-restaurant="<%= rid %>"><%= f.foodTitle %> — ₹<%= f.price %></option>
+        <% }) %>
+      </select>
+      <input data-name="quantity" type="number" min="1" value="1" class="col-span-3 border border-gray-300 rounded-lg p-2.5" required>
+      <button type="button" class="remove-item col-span-1 text-red-600" aria-label="Remove item">✕</button>
+    </div>
+  </template>
+
+  <textarea name="deliveryAddress" id="order-address" rows="2" placeholder="Delivery address" class="md:col-span-2 border border-gray-300 rounded-lg p-2.5" required></textarea>
+  <select name="paymentMode" class="border border-gray-300 rounded-lg p-2.5 w-full" required>
+    <option value="COD">Cash on Delivery</option>
+    <option value="UPI">UPI</option>
+    <option value="Card">Card</option>
+  </select>
+  <p class="self-center text-sm text-gray-600">Estimated total: <strong id="order-total">₹0.00</strong></p>
+
+  <%# Total is only a preview; the controller recomputes everything from the DB. %>
+  <input type="hidden" name="totalAmount" id="order-total-input" value="0">
+
+  <button type="submit" class="md:col-span-2 rounded-lg bg-teal-600 px-5 py-2.5 text-white hover:bg-teal-700">Place Order</button>
+</form>

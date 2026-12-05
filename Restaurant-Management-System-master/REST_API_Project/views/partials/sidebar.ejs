@@ -1,0 +1,30 @@
+<%# Left navigation. To add/remove a menu item, edit the `items` array only. %>
+<%
+  const c = locals.counts || {};
+  const items = [
+    { key: "overview",    label: "Overview",         icon: "M3 12l9-9 9 9M5 10v10h14V10" },
+    { key: "orders",      label: "Orders",           icon: "M9 5h10M9 12h10M9 19h10M4 5h.01M4 12h.01M4 19h.01", count: c.orders },
+    { key: "restaurants", label: "Restaurants",      icon: "M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6", count: c.restaurants },
+    { key: "foods",       label: "Food Menu",        icon: "M4 3v7a3 3 0 003 3v8M7 3v7M10 3v7a3 3 0 01-3 3M18 3c-2 2-3 5-3 8h3v10", count: c.foods },
+    { key: "customers",   label: "Customers",        icon: "M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0", count: c.customers },
+    { key: "partners",    label: "Delivery Partners", icon: "M5 17a2 2 0 104 0 2 2 0 00-4 0zM15 17a2 2 0 104 0 2 2 0 00-4 0zM9 17h6M7 15l3-6h4l3 6", count: c.partners }
+  ];
+%>
+<aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full bg-white border-r border-gray-200 transition-transform lg:translate-x-0">
+  <div class="flex h-16 items-center px-6 border-b border-gray-200">
+    <a href="/dashboard" class="text-xl font-bold text-teal-600">🍛 BantyEats</a>
+  </div>
+  <nav class="p-4 space-y-1">
+    <% items.forEach((item) => { %>
+      <a href="#<%= item.key %>" data-tab="<%= item.key %>" data-title="<%= item.label %>"
+         class="nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-teal-50 hover:text-teal-700">
+        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="<%= item.icon %>"/></svg>
+        <span class="flex-1"><%= item.label %></span>
+        <% if (item.count !== undefined) { %>
+          <span class="rounded-full bg-gray-100 px-2 text-xs text-gray-600"><%= item.count %></span>
+        <% } %>
+      </a>
+    <% }) %>
+  </nav>
+</aside>
+<div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-black/40 lg:hidden"></div>

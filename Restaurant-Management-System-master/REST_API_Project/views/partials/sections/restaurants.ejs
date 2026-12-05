@@ -1,0 +1,36 @@
+<%
+  const restaurants = locals.restaurants || [];
+  const restaurantSearch = locals.restaurantSearch || "";
+  const editing = locals.editingRestaurant || null;
+%>
+<section data-panel="restaurants" data-editing="<%= editing ? 'true' : 'false' %>" class="hidden">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-2xl font-bold">Restaurants</h2>
+    <form action="/dashboard#restaurants" method="GET" class="flex gap-2">
+      <input name="restaurantSearch" type="search" value="<%= restaurantSearch %>" placeholder="Search name, owner, city..." class="block w-full rounded-lg border border-gray-300 p-2.5 md:w-72">
+      <button class="rounded-lg bg-gray-700 px-4 py-2 text-white">Search</button>
+    </form>
+  </div>
+  <details class="mb-6 rounded-lg bg-white shadow" <%= editing ? 'open' : '' %>>
+    <summary class="p-4 font-medium text-teal-700"><%= editing ? "Editing restaurant" : "+ Add restaurant" %></summary>
+    <%- include('../forms/addRestaurantForm') %>
+  </details>
+  <div class="overflow-x-auto rounded-lg bg-white shadow">
+    <table class="w-full text-left text-sm text-gray-600">
+      <thead class="bg-gray-50 text-gray-700"><tr><th class="p-3">Name</th><th class="p-3">Owner</th><th class="p-3">City</th><th class="p-3">Phone</th><th class="p-3">Rating</th><th class="p-3">Status</th><th class="p-3">Actions</th></tr></thead>
+      <tbody>
+        <% if (restaurants.length) { restaurants.forEach((r) => { %>
+          <tr class="border-b">
+            <td class="p-3"><%= r.restaurantName %></td><td class="p-3"><%= r.ownerName %></td><td class="p-3"><%= r.city %></td><td class="p-3"><%= r.phone %></td>
+            <td class="p-3">⭐ <%= r.rating %></td>
+            <td class="p-3"><span class="rounded-full px-2.5 py-0.5 text-xs <%= r.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-700' %>"><%= r.isActive ? 'Active' : 'Inactive' %></span></td>
+            <td class="p-3 whitespace-nowrap">
+              <a href="/dashboard?editRestaurant=<%= r._id %>#restaurants" class="mr-3 text-blue-700">Edit</a>
+              <form action="/dashboard/restaurants/<%= r._id %>/delete" method="POST" class="inline" onsubmit="return confirm('Delete this record?')"><button class="text-red-600">Delete</button></form>
+            </td>
+          </tr>
+        <% }) } else { %><tr><td colspan="7" class="p-4 text-center">No restaurants found.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</section>

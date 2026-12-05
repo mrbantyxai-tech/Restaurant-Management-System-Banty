@@ -1,0 +1,95 @@
+<%
+  const c = locals.counts || {};
+  const st = locals.stats || { revenue: 0, avgOrder: 0, pending: 0, statusCounts: {}, topRestaurants: [], topFoods: [], activePartners: 0 };
+  const recent = (locals.orders || []).slice(0, 5);
+  const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const statusOrder = ["Placed", "Confirmed", "Preparing", "Out for Delivery", "Delivered", "Cancelled"];
+  const barColor = { "Placed": "bg-blue-500", "Confirmed": "bg-indigo-500", "Preparing": "bg-yellow-500", "Out for Delivery": "bg-purple-500", "Delivered": "bg-green-500", "Cancelled": "bg-red-400" };
+  const totalOrders = statusOrder.reduce((n, s) => n + (st.statusCounts[s] || 0), 0);
+  const maxRev = Math.max(1, ...st.topRestaurants.map((r) => r.revenue));
+  const maxQty = Math.max(1, ...st.topFoods.map((f) => f.qty));
+%>
+<section data-panel="overview" class="hidden">
+
+  <div class="mb-6 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-500 p-6 text-white shadow">
+    <p class="text-sm opacity-80">Welcome back, Banty 👋</p>
+    <h2 class="text-2xl font-bold">Here's how the kitchen is doing today</h2>
+    <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div><p class="text-xs uppercase tracking-wide opacity-75">Total revenue</p><p class="text-2xl font-bold"><%= money(st.revenue) %></p></div>
+      <div><p class="text-xs uppercase tracking-wide opacity-75">Avg. order value</p><p class="text-2xl font-bold"><%= money(st.avgOrder) %></p></div>
+      <div><p class="text-xs uppercase tracking-wide opacity-75">Orders in progress</p><p class="text-2xl font-bold"><%= st.pending %></p></div>
+      <div><p class="text-xs uppercase tracking-wide opacity-75">Riders online</p><p class="text-2xl font-bold"><%= st.activePartners %> / <%= c.partners || 0 %></p></div>
+    </div>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5 mb-8">
+    <% [
+      { label: "Orders", value: c.orders, tab: "orders" },
+      { label: "Restaurants", value: c.restaurants, tab: "restaurants" },
+      { label: "Food items", value: c.foods, tab: "foods" },
+      { label: "Customers", value: c.customers, tab: "customers" },
+      { label: "Delivery partners", value: c.partners, tab: "partners" }
+    ].forEach((card) => { %>
+      <a href="#<%= card.tab %>" data-tab="<%= card.tab %>" class="block rounded-xl bg-white p-5 shadow hover:shadow-md hover:-translate-y-0.5 transition">
+        <p class="text-sm text-gray-500"><%= card.label %></p>
+        <p class="text-3xl font-bold"><%= card.value || 0 %></p>
+      </a>
+    <% }) %>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-3 mb-8">
+    <div class="rounded-xl bg-white p-5 shadow">
+      <h2 class="mb-4 font-bold">Orders by status</h2>
+      <% statusOrder.forEach((s) => { const n = st.statusCounts[s] || 0; const pct = totalOrders ? Math.round(n / totalOrders * 100) : 0; %>
+        <div class="mb-3">
+          <div class="mb-1 flex justify-between text-xs text-gray-600"><span><%= s %></span><span><%= n %> (<%= pct %>%)</span></div>
+          <div class="h-2 rounded-full bg-gray-100"><div class="h-2 rounded-full <%= barColor[s] %>" style="width: <%= pct %>%"></div></div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="rounded-xl bg-white p-5 shadow">
+      <h2 class="mb-4 font-bold">🏆 Top restaurants</h2>
+      <% if (st.topRestaurants.length) { st.topRestaurants.forEach((r, i) => { %>
+        <div class="mb-3">
+          <div class="mb-1 flex justify-between text-xs text-gray-600"><span><%= i + 1 %>. <%= r.name %></span><span><%= money(r.revenue) %></span></div>
+          <div class="h-2 rounded-full bg-gray-100"><div class="h-2 rounded-full bg-teal-500" style="width: <%= Math.round(r.revenue / maxRev * 100) %>%"></div></div>
+        </div>
+      <% }) } else { %><p class="text-sm text-gray-500">No sales yet.</p><% } %>
+    </div>
+
+    <div class="rounded-xl bg-white p-5 shadow">
+      <h2 class="mb-4 font-bold">🔥 Best sellers</h2>
+      <% if (st.topFoods.length) { st.topFoods.forEach((f, i) => { %>
+        <div class="mb-3">
+          <div class="mb-1 flex justify-between text-xs text-gray-600"><span><%= i + 1 %>. <%= f.name %></span><span><%= f.qty %> sold</span></div>
+          <div class="h-2 rounded-full bg-gray-100"><div class="h-2 rounded-full bg-amber-500" style="width: <%= Math.round(f.qty / maxQty * 100) %>%"></div></div>
+        </div>
+      <% }) } else { %><p class="text-sm text-gray-500">No sales yet.</p><% } %>
+    </div>
+  </div>
+
+  <div class="rounded-xl bg-white shadow">
+    <div class="flex items-center justify-between p-4 border-b">
+      <h2 class="font-bold">Recent orders</h2>
+      <a href="#orders" data-tab="orders" class="text-sm text-teal-700">View all</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm text-gray-600">
+        <thead class="bg-gray-50 text-gray-700"><tr><th class="p-3">Customer</th><th class="p-3">Restaurant</th><th class="p-3">Total</th><th class="p-3">Status</th></tr></thead>
+        <tbody>
+          <% if (recent.length) { recent.forEach((o) => { %>
+            <tr class="border-b">
+              <td class="p-3"><%= o.customerId ? o.customerId.name : '—' %></td>
+              <td class="p-3"><%= o.restaurantId ? o.restaurantId.restaurantName : '—' %></td>
+              <td class="p-3">₹<%= Number(o.totalAmount).toFixed(2) %></td>
+              <td class="p-3"><%- include('../statusBadge', { status: o.status }) %></td>
+            </tr>
+          <% }) } else { %>
+            <tr><td colspan="4" class="p-4 text-center">No orders yet.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
